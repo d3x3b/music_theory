@@ -1,3 +1,5 @@
+		// iOS: play through the silent switch (Safari 17+), like a music app
+		try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 <!DOCTYPE html>
 <html lang="nl">
 <head>
@@ -319,6 +321,14 @@ function prefetch(){ // download early; decoding waits for the first tap (AudioC
 	for(let m=SMPLO;m<=SMPHI;m++)RAW[m]=fetch(`snd/${m}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status));
 	for(const m in RAW)RAW[m].catch(()=>{});
 }
+// iOS only unlocks audio on a gesture that ends (touchend / click), not on pointerdown:
+// resume the context there and play one silent sample so later presses sound at once.
+function unlock(){
+	ctx();
+	if(unlock.done||ac.state!=='running'&&!ac.resume)return;
+	try{const s=ac.createBufferSource();s.buffer=ac.createBuffer(1,1,22050);s.connect(ac.destination);s.start(0);unlock.done=true}catch(e){}
+}
+for(const x of ['touchend','click','keydown'])addEventListener(x,()=>{if(!S.mute)unlock()},{capture:true,passive:true});
 function loadSamples(){
 	if(smpLoading)return;
 	smpLoading=true;
