@@ -247,7 +247,8 @@ const SEV={'4,7,11':'maj7','4,7,10':'7','3,7,10':'m7','3,6,10':'ø7','3,6,9':'°
 const SEVRN={'maj7':'maj7','7':'7','m7':'7','ø7':'ø7','°7':'°7','m(maj7)':'(maj7)','+maj7':'+maj7'};
 const KEY='kleurwiel-fretboard.v1';
 const $=id=>document.getElementById(id);
-// phone (touch, small screen): the neck is always vertical, the full height of the screen
+// phone (touch, small screen): the neck always runs along the long side of the screen:
+// vertical when held upright, horizontal in landscape (held like a guitar neck)
 const PHONE=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
 const DEF={tun:std(0),root:9,scale:'aeo',lab:'n',map:'c',acc:'#',ori:innerWidth<760?'v':'h',frets:15,sev:0,chord:-1,focus:-1,custom:[],piano:false,mute:false,quiz:false,qm:'note',qset:'all',qlen:60,qstr:[1,1,1,1,1,1],best:{}};
 let S;
@@ -396,7 +397,7 @@ function chords(I){
 		:'<p class="note">Akkoorden per trap zijn er bij schalen van 7 noten. Kies bijvoorbeeld majeur of mineur.</p>';
 }
 function board(I){
-	const fs=S.quiz&&Q.run,N=S.quiz?QF:S.frets,V=PHONE||(fs?innerHeight>=innerWidth:S.ori==='v'),qz=S.quiz&&Q.run&&Q.q;
+	const fs=S.quiz&&Q.run,N=S.quiz?QF:S.frets,V=PHONE||fs?innerHeight>=innerWidth:S.ori==='v',qz=S.quiz&&Q.run&&Q.q;
 	const A=(s,f)=>V?`${f+2}/${s+2}`:`${6-s}/${f+2}`;
 	let h=V?`<div class="wood" style="grid-area:3/2/${N+3}/8"></div>`:`<div class="wood" style="grid-area:1/3/7/${N+3}"></div>`;
 	for(const f of [3,5,7,9,12,15,17,19,21,24])if(f<=N){
@@ -646,7 +647,8 @@ document.addEventListener('click',e=>{
 $('root').addEventListener('change',e=>{S.root=+e.target.value;S.chord=-1;S.focus=-1;render()});
 $('scale').addEventListener('change',e=>{S.scale=e.target.value;S.chord=-1;S.focus=-1;render()});
 $('preset').addEventListener('change',e=>{const v=e.target.value;if(!v)return;S.tun=(v[0]==='p'?PRESETS[+v.slice(1)][1]:S.custom[+v.slice(1)].t).slice();render()});
-addEventListener('resize',()=>{if(S.quiz&&Q.run)render()});
+let wasLand=innerWidth>innerHeight;
+addEventListener('resize',()=>{const l=innerWidth>innerHeight;if(l!==wasLand||(S.quiz&&Q.run)){wasLand=l;render()}});
 $('mute').addEventListener('click',()=>{S.mute=!S.mute;if(S.mute)[...held.keys()].forEach(stopHeld);render()});
 $('optPiano').addEventListener('change',e=>{S.piano=e.target.checked;render()});
 $('optQuiz').addEventListener('change',e=>{S.quiz=e.target.checked;qStop();Q.done=null;S.focus=-1;render()});
