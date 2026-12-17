@@ -531,6 +531,26 @@ function qStop(){
 	Q.q=null;Q.mark=null;Q.reveal=false;Q.back=true;
 	try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(err){}
 }
+// Forgiving hit test for the quiz: space is tight on a phone, so a tap that lands just
+// outside a correct cell (TOL_Y of a cell height above/below, TOL_X sideways) counts as
+// that cell. The nearest correct cell wins. Taps far away are judged as tapped.
+const TOL_X=.2,TOL_Y=.45;
+function snap(e,s,f){
+	const q=Q.q;
+	if(!q||!(e.clientX||e.clientY))return [s,f];
+	if((S.tun[s]+f)%12===q.pc&&(q.oct||s===q.s))return [s,f];
+	let best=[s,f],bd=Infinity;
+	for(const c of $('board').querySelectorAll('.c')){
+		const cs=+c.dataset.s,cf=+c.dataset.f;
+		if((S.tun[cs]+cf)%12!==q.pc)continue;
+		if(q.oct?(cs===q.s&&cf===q.f)||q.found.has(cs+'-'+cf):cs!==q.s)continue;
+		const r=c.getBoundingClientRect(),mx=r.width*TOL_X,my=r.height*TOL_Y;
+		if(e.clientX<r.left-mx||e.clientX>r.right+mx||e.clientY<r.top-my||e.clientY>r.bottom+my)continue;
+		const d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);
+		if(d<bd){bd=d;best=[cs,cf]}
+	}
+	return best;
+}
 function answerOct(s,f){
 	const q=Q.q,m=S.tun[s]+f,key=s+'-'+f,id=Q.id;
 	if((s===q.s&&f===q.f)||q.found.has(key))return;
@@ -613,7 +633,8 @@ document.addEventListener('pointerdown',e=>{
 	const t=e.target.closest(SND);
 	if(!t)return;
 	stopHeld(e.pointerId);
-	held.set(e.pointerId,notesFor(t).map(([m,dl])=>play(m,dl)));
+	const ns=S.quiz&&Q.run&&t.classList.contains('c')?(([s,f])=>[[S.tun[s]+f,0]])(snap(e,+t.dataset.s,+t.dataset.f)):notesFor(t);
+	held.set(e.pointerId,ns.map(([m,dl])=>play(m,dl)));
 });
 for(const x of ['pointerup','pointercancel'])document.addEventListener(x,e=>stopHeld(e.pointerId));
 document.addEventListener('contextmenu',e=>{if(e.target.closest(SND))e.preventDefault()});
@@ -626,7 +647,7 @@ document.addEventListener('click',e=>{
 	if(d.t!==undefined){const s=+d.t;S.tun[s]=Math.min(76,Math.max(24,S.tun[s]+ +d.d));blip(S.tun[s])}
 	else if(d.s!==undefined){
 		const s=+d.s,f=+d.f,pc=(S.tun[s]+f)%12,cell=t.classList.contains('c');
-		if(S.quiz&&Q.run){if(cell)answer(s,f)}
+		if(S.quiz&&Q.run){if(cell)answer(...snap(e,s,f))}
 		else if(cell&&!S.quiz)S.focus=S.focus===pc?-1:pc;
 	}
 	else if(d.pk!==undefined){const m=+d.pk;S.focus=S.focus===m%12?-1:m%12}
