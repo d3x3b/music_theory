@@ -1,7 +1,7 @@
 {
-  "name": "Kleurwiel fretboard",
-  "short_name": "Fretboard",
-  "description": "Gitaarhals met kleurwiel, schalen, akkoorden en oefenquiz.",
+  "name": "Get GUTar",
+  "short_name": "Get GUTar",
+  "description": "Interactieve muziektheorie: visualizers, quizzes, scales, progressions & more",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",
