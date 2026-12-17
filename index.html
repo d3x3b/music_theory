@@ -88,7 +88,7 @@ button{cursor:pointer;touch-action:manipulation}
 #board.h.fit .tn{padding:0 6px 0 0}
 .wood{background:linear-gradient(var(--wood2),var(--wood));border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 #board.v .wood{background:linear-gradient(90deg,var(--wood),var(--wood2) 50%,var(--wood))}
-.inl{display:flex;align-items:center;justify-content:center;gap:34%;pointer-events:none}
+.inl{display:flex;align-items:center;justify-content:center;gap:34%;pointer-events:none;background:rgba(0,0,0,.24)}
 #board.h .inl{flex-direction:column;gap:46%}
 .inl i{width:14px;height:14px;border-radius:50%;background:#e9e1cf;opacity:.85}
 .fn{display:grid;place-items:center;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -132,6 +132,8 @@ body.quizfs .qfb{position:absolute;left:50%;top:100%;transform:translateX(-50%);
 body.quizfs .qfb:empty{display:none}
 body.quizfs .scroll{flex:1;min-height:0;overflow:hidden}
 body.quizfs #board{height:100%;max-width:none}
+body.quizfs:not(.phone) .scroll{display:flex;flex-direction:column;justify-content:center}
+body.quizfs:not(.phone) #board.h{height:min(100%,max(60%,360px));width:100%}
 body.quizfs #board.v{max-width:520px}
 body.quizfs .tn{padding:0 6px 0 0;align-self:stretch;align-items:center}
 body.quizfs #board.v .tn{padding:0 0 4px}
@@ -145,6 +147,7 @@ body.quizfs #mute svg{width:22px;height:22px}
 #mute[aria-pressed=true] .off{display:block}
 #mute[aria-pressed=true]{background:#e0352b;color:#fff;border-color:#e0352b}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
+.bar .chk{flex:none}
 .chk input{width:20px;height:20px;margin:0;accent-color:#1F4FB0}
 #piano{max-width:600px;margin:0 auto 18px}
 #piano svg{display:block;width:100%}
@@ -630,6 +633,7 @@ function hint(I){
 function render(){
 	const I=info();
 	document.body.classList.toggle('quizfs',S.quiz&&Q.run);
+	document.body.classList.toggle('phone',PHONE);
 	quizUI();selects(I);wheel(I);chords(I);piano(I);board(I);hint(I);
 	if(Q.back){Q.back=false;$('quiz').scrollIntoView({block:'start'})}
 	$('optPiano').checked=S.piano;
